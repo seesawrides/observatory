@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Observatory</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div id="rail"></div>
+<div id="marks"></div>
+<div id="names" aria-hidden="true"></div>
+<div id="ring"></div>
+<div id="tip" role="status"><b id="tip-title"></b><span id="tip-line"></span></div>
+
+<aside id="guide"></aside>
+<header id="heading"><h1 id="place"></h1><p id="line"></p></header>
+<nav class="words" id="periods"></nav>
+<div id="finder"></div>
+<p class="words" id="legend">calm<i id="ramp"></i>violent</p>
+<div class="words" id="actions">
+  <button class="inside" id="previous">Previous</button><button class="inside" id="next">Next</button><button
+    class="inside" id="back">Back</button><button class="outside" id="home">Home</button><button
+    id="find">Finder</button><button id="replay">Replay</button><button id="guide-toggle">Guide</button>
+</div>
+<div id="ask" aria-live="polite"><p id="ask-line"></p><p id="ask-hint"></p></div>
+<pre id="meter"></pre>
+
+<script type="application/json" id="data">{"days":[],"systems":{}}</script>
+<script type="text/plain" id="crowd"></script>
+<script src="scripts/data.js"></script>
+<script src="scripts/state.js"></script>
+<script src="scripts/colour.js"></script>
+<script src="scripts/shaders.js"></script>
+<script src="scripts/system-shaders.js"></script>
+<script src="scripts/gl.js"></script>
+<script src="scripts/inside.js"></script>
+<script src="scripts/camera.js"></script>
+<script src="scripts/galaxy.js"></script>
+<script src="scripts/picking.js"></script>
+<script src="scripts/system.js"></script>
+<script src="scripts/render.js"></script>
+<script src="scripts/controls.js"></script>
+<script src="scripts/labels.js"></script>
+<script src="scripts/finder.js"></script>
+<script src="scripts/guide.js"></script>
+<script src="scripts/keys.js"></script>
+<script src="scripts/main.js"></script>
+</body>
+</html>

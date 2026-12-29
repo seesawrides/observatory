@@ -1,0 +1,170 @@
+/* One voice throughout: a light, round-shouldered type over the sky, in two sizes and two inks.
+   Words come when the pointer moves, stay while it rests on something, and go when it rests on nothing. */
+@font-face { font-family: Observatory; src: url(fonts/RedHatDisplay.woff2); font-weight: 300 900 }
+:root {
+  --night: #05060d; --bright: #f3ead9; --plain: #aaa5b5; --faint: #8a8598;
+  --edge: clamp(16px, 3.2vw, 44px);
+}
+html, body {
+  margin: 0; height: 100%; overflow: hidden; background: var(--night); color: var(--plain);
+  font: 400 clamp(14px, 7px + .5vw, 17px)/1.5 Observatory, "Red Hat Display", system-ui, sans-serif;
+  letter-spacing: .012em; font-variant-numeric: lining-nums proportional-nums;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none }
+p, h1 { margin: 0; font: inherit }
+button {
+  background: none; border: 0; color: inherit; font: inherit; letter-spacing: inherit;
+  cursor: pointer; padding: 7px 11px; transition: color .25s, opacity .25s;
+}
+button.on, button:hover, button:focus-visible { color: var(--bright) }
+button:focus-visible { outline: 1px solid var(--faint); outline-offset: -2px; border-radius: 3px }
+button:disabled { opacity: .3; color: inherit; cursor: default }
+
+#heading {
+  position: fixed; left: var(--edge); bottom: 28px; pointer-events: none; user-select: none;
+  text-shadow: 0 0 18px var(--night), 0 0 6px var(--night); transition: opacity .9s;
+}
+#heading h1 {
+  font-size: 1.93em; font-weight: 300; line-height: 1.25; color: var(--bright);
+  letter-spacing: .005em;
+}
+#line { margin-top: 2px; min-height: 1.5em }
+#heading::before {
+  content: ""; position: absolute; z-index: -1; inset: -34px -90px -40px -80px;
+  background: radial-gradient(closest-side, #05060dd0 35%, #05060d00);
+}
+.rest #heading { opacity: .5 }
+.guided #heading, .finding #heading { opacity: 0; transition-duration: .4s }
+
+.words {
+  position: fixed; opacity: 0; transition: opacity .9s; user-select: none;
+  text-shadow: 0 0 3px var(--night), 0 0 10px var(--night);
+}
+.near .words, .words:hover, .words:has(:focus-visible) { opacity: 1; transition-duration: .3s }
+#actions { right: calc(var(--edge) - 11px); bottom: 22px }
+#periods { left: calc(var(--edge) - 11px); top: 22px }
+.day #periods, .finding #periods, .guided #periods { opacity: 0; pointer-events: none }
+#actions .inside, .day #actions .outside { display: none }
+.day #actions .inside { display: inline-block }
+#legend {
+  right: var(--edge); top: 29px; display: flex; align-items: center; gap: 10px;
+  pointer-events: none;
+}
+#ramp { width: 6em; height: 2px; border-radius: 1px }
+
+#guide {
+  position: fixed; z-index: 1; left: 0; top: 0; bottom: 0; width: min(31em, 86vw);
+  box-sizing: border-box; padding: 40px 74px 90px var(--edge); overflow-y: auto;
+  scrollbar-width: none; mask-image: linear-gradient(#000 calc(100% - 90px), #0000);
+  background: linear-gradient(90deg, #05060df2 78%, #05060d00); opacity: 0; visibility: hidden;
+  pointer-events: none; transition: opacity .5s, visibility .5s;
+}
+#guide.open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .5s }
+#guide b { font-weight: 300; font-size: 1.5em; color: var(--bright) }
+#guide dt { color: var(--bright); margin-top: 11px }
+#guide dl, #guide dd { margin: 0 }
+#guide p { margin-top: 11px }
+#guide .how { color: var(--faint) }
+
+/* The finder is a page of its own over a darkened sky: only the days, as numbers in their colours. */
+#finder {
+  position: fixed; inset: 0; display: flex; overflow: auto; scrollbar-width: none;
+  background: #05060de6; opacity: 0; visibility: hidden; transition: opacity .4s, visibility .4s;
+}
+#finder.open { opacity: 1; visibility: visible; transition: opacity .4s }
+#finder .page { margin: auto; padding: 24px 20px 76px }
+#finder .years { display: flex; flex-wrap: wrap; justify-content: center }
+#finder .years button { padding: .35em .65em; font-size: .93em; color: var(--faint) }
+#finder .years button:hover, #finder .years button.on, #finder .years button:focus-visible {
+  color: var(--bright);
+}
+#finder .about {
+  margin: 16px 0 20px; min-height: 1.4em; text-align: center; font-size: 1.36em; font-weight: 300;
+  color: var(--bright);
+}
+#finder .hint { margin: -14px 0 14px; min-height: 1.5em; text-align: center }
+#finder .month { display: flex; align-items: center; justify-content: flex-start }
+#finder .month p { flex: none; width: 3.9em; font-size: .93em; color: var(--faint) }
+#finder .month.marked p { color: var(--bright) }
+#finder .month button {
+  width: 2.15em; height: 2.15em; padding: 0; border-radius: 50%; font-size: .93em;
+  line-height: 2.15em; font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0;
+  transition: background .2s;
+}
+#finder .month span {
+  width: 2.15em; font-size: .93em; text-align: center;
+  font-variant-numeric: lining-nums tabular-nums; letter-spacing: 0; color: #595568;
+}
+#finder .month button:hover, #finder .month button:focus-visible {
+  background: #f3ead922; outline: none;
+}
+#finder .month button.here { box-shadow: inset 0 0 0 1px currentColor }
+
+#ask {
+  position: fixed; z-index: 2; left: 16px; right: 16px; bottom: 96px; text-align: center;
+  text-shadow: 0 0 14px var(--night), 0 0 5px var(--night); pointer-events: none; opacity: 0;
+  transition: opacity 1.2s;
+}
+#ask.open { opacity: 1; transition-duration: .15s }
+#ask-line { font-size: 1.5em; font-weight: 300; color: var(--bright) }
+
+#rail {
+  position: fixed; left: 0; top: 0; height: 1px; transform-origin: 0 0; pointer-events: none;
+  opacity: 0; transition: opacity .9s; background: linear-gradient(90deg, #7774, #aaa3);
+}
+#marks button, #marks span {
+  position: fixed; left: 0; top: 0; padding: 1px 9px; font-size: .93em; white-space: nowrap;
+  opacity: 0; pointer-events: none; transition: opacity .9s, color .25s;
+  text-shadow: 0 0 8px var(--night);
+}
+
+#ring {
+  position: fixed; left: 0; top: 0; visibility: hidden; pointer-events: none; width: 16px;
+  height: 16px; margin: -9px; border: 1px solid var(--bright); border-radius: 50%;
+}
+#tip {
+  position: fixed; left: 0; top: 0; width: max-content; max-width: min(23em, 78vw);
+  pointer-events: none; opacity: 0; transition: opacity .25s;
+  text-shadow: 0 0 3px var(--night), 0 0 6px var(--night); background: #05060d8c;
+  border-radius: 30px; box-shadow: 0 0 18px 12px #05060d8c;
+}
+#tip.on { opacity: 1 }
+.finding #tip, .finding #ring { opacity: 0 }
+#tip b {
+  display: block; font-weight: 400; font-size: 1.2em; line-height: 1.35; color: var(--bright);
+}
+#tip span { display: block; font-size: .93em; color: #d3cdd8; text-wrap: pretty }
+#names span {
+  position: fixed; left: 0; top: 0; font-size: .93em; line-height: 18px; color: #e6dfe4;
+  white-space: nowrap; pointer-events: none; opacity: 0;
+  text-shadow: 0 0 2px var(--night), 0 0 3px var(--night), 0 0 6px var(--night), 0 0 10px var(--night);
+  transition: opacity .3s;
+}
+
+#meter {
+  display: none; position: fixed; right: var(--edge); top: 62px; margin: 0; text-align: right;
+  font: inherit; font-size: 12px;
+}
+#meter.open { display: block }
+
+/* Where there is room, the guide stands beside the days. Elsewhere it lies over them. */
+@media (min-width: 1200px) { #finder .page { transition: transform .5s } .guided #finder .page { transform: translateX(min(13em, (100vw - 52em) / 2)) } }
+@media (max-width: 900px) {
+  #heading { bottom: 66px }
+  #heading h1 { font-size: 1.65em }
+  #actions { left: calc(var(--edge) - 11px); right: 0; bottom: 14px }
+  #guide { padding-bottom: 40px; bottom: 56px }
+  #finder { bottom: 56px }
+  .guided #legend, .finding #legend { opacity: 0 }
+  #ask { bottom: 150px }
+}
+@media (max-width: 560px) {
+  button { padding: 7px 8px }
+  #actions { left: calc(var(--edge) - 8px) }
+  #legend { top: 58px; right: auto; left: var(--edge) }
+  #finder .month { flex-wrap: wrap; margin-bottom: 8px }
+  #finder .month p { width: 100% }
+}
+@media (max-height: 640px) { #finder .month button { height: 1.8em; line-height: 1.8em } #finder .about { margin: 8px 0 10px } }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: 0s !important } }

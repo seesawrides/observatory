@@ -1,0 +1,4 @@
+# To run the tests: .venv/bin/python -m pip install -r requirements-dev.txt
+-r requirements.txt
+pytest==9.2.0
+websockets==17.4

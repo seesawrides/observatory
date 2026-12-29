@@ -1,0 +1,8 @@
+# Downloaded or worked out on this computer, never committed
+/data/
+/observatory.html
+
+# Python
+/.venv/
+__pycache__/
+.pytest_cache/
